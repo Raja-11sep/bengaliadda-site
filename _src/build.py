@@ -167,12 +167,31 @@ def header(depth):
 </header>"""
 
 
+# Mon Mela's social pages: the contest result is announced there (and here).
+MM_INSTAGRAM = "https://www.instagram.com/monmela.in/"
+MM_FACEBOOK = "https://www.facebook.com/profile.php?id=61596312788249"
+IG_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" '
+           'stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" '
+           'stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>')
+FB_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h2.5V4.5H14c-2.5 0-4 1.6-4 4.2V11H7.5v3.5H10V21h3.5'
+           'v-6.5H16l.5-3.5h-3V9c0-.6.4-1 1-1z" fill="currentColor"/></svg>')
+
+
+def follow_buttons():
+    """Instagram and Facebook buttons in their own colours; each opens Mon Mela's page in a new tab."""
+    items = [(MM_INSTAGRAM, IG_ICON, "ig", "Instagram", "@monmela.in"),
+             (MM_FACEBOOK, FB_ICON, "fb", "Facebook", "Mon Mela")]
+    return '<div class="follow">' + "".join(
+        f'<a class="follow-{c}" href="{url}" target="_blank" rel="noopener">{svg}<span>{name}</span><small>{handle}</small></a>'
+        for url, svg, c, name, handle in items) + "</div>"
+
+
 def play_button(cls="btn btn-gold"):
     return (f'<a class="{cls}" href="{PLAY_URL}" rel="noopener">'
             f'<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5l11.2 9.5L4 21.5z" fill="#34A853"/>'
             f'<path d="M4 2.5l14.5 8.2-3.3 1.3z" fill="#4285F4"/><path d="M4 21.5l14.5-8.2-3.3-1.3z" fill="#EA4335"/>'
             f'<path d="M18.5 10.7l2.5 1.3-2.5 1.3-3.3-1.3z" fill="#FBBC04"/></svg>'
-            f'{t("Get Mon Mela on Google Play", "Google Play-তে মনমেলা")}</a>')
+            f'{t("Download Mon Mela from Google Play", "Google Play থেকে মনমেলা ডাউনলোড করো")}</a>')
 
 
 def mon_mela_box():
@@ -196,7 +215,12 @@ def sponsor_box(depth=0):
           "বাঙালিদের বন্ধুত্বের অ্যাপ: কাছের ছবি-যাচাই করা মানুষ। ডেটিং নয়, বন্ধুত্ব।")}</p>
   </div>
   {play_button("btn btn-gold sponsor-btn")}
-  <p class="sponsor-note">{t("You don't need the app to enter or to win.", "প্রতিযোগিতায় অংশ নিতে বা জিততে অ্যাপ লাগবে না।")}</p>
+  <div class="sponsor-follow">
+    <p>{t("The winner is announced on Mon Mela's Instagram and Facebook. Follow so you don't miss it.",
+          "বিজয়ীর নাম ঘোষণা হবে মনমেলার Instagram আর Facebook-এ। ফলো করে রাখো, যাতে মিস না হয়।")}</p>
+    {follow_buttons()}
+  </div>
+  <p class="sponsor-note">{t("You don't need the app, or to follow, to enter or to win.", "অংশ নিতে বা জিততে অ্যাপ বা ফলো, কিছুই লাগবে না।")}</p>
 </aside>"""
 
 
@@ -209,9 +233,13 @@ def footer(depth):
   <div class="foot-in">
     <a class="brand" href="{up or './'}">{logo(depth)}<span>Bengali Adda</span></a>
     <p class="foot-tag" lang="bn">গল্পে, আড্ডায়, বাঙালিয়ানায়।</p>
+    <div class="foot-follow">
+      <p>{t("Follow Mon Mela for the Golper Mela result and new contests", "গল্পের মেলার ফলাফল আর নতুন প্রতিযোগিতার খবর পেতে মনমেলাকে ফলো করো")}</p>
+      {follow_buttons()}
+    </div>
     <nav class="foot-links" aria-label="Footer">{nav}</nav>
-    <p class="foot-mail">{t("Write to us", "আমাদের লেখো")}: <a href="mailto:{EMAIL}">{EMAIL}</a><br>{t("Grievance Officer", "অভিযোগ আধিকারিক")}: {GRIEVANCE_OFFICER}</p>
-    <p class="foot-small">{t("From the team behind", "যাঁরা বানিয়েছেন")} <a href="{MON_MELA}">Mon Mela</a> · {t("Made in West Bengal", "পশ্চিমবঙ্গে তৈরি")} · © 2026</p>
+    <p class="foot-mail">{t("Write to us", "আমাদের লেখো")}: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+    <p class="foot-small">{t("Made in West Bengal", "পশ্চিমবঙ্গে তৈরি")} · © 2026</p>
     <a class="foot-up" href="#">↑ {t("Back to top", "ওপরে যাও")}</a>
   </div>
 </footer>"""
@@ -281,7 +309,7 @@ def contest_card(depth=0, big=False, href=None):
     <div class="prize"><dt>{t("Prize", "পুরস্কার")}</dt><dd>{tp(e['prize'])}</dd></div>
     <div><dt>{t("Opens", "শুরু")}</dt><dd>{tp(e['opens'])}</dd></div>
     <div><dt>{t("Last date", "শেষ তারিখ")}</dt><dd>{tp(e['closes'])}</dd></div>
-    <div><dt>{t("Result", "ফলাফল")}</dt><dd>{tp(e['results'])}</dd></div>
+    <div><dt>{t("Result", "ফলাফল")}</dt><dd>{tp(e['results'])}<small>{t("on Mon Mela's Instagram &amp; Facebook", "মনমেলার Instagram আর Facebook-এ")}</small></dd></div>
   </dl>
   <a class="btn btn-green" href="{link}">{t("Write your story", "গল্প লেখো")}</a>
 </section>"""
@@ -373,7 +401,7 @@ def build_contest(api):
   <ol class="steps">
     <li><b>{t(f"{e['opens'][0]} to {e['closes'][0]}", f"{e['opens'][1]} থেকে {e['closes'][1]}")}</b><span>{t(f"Send your story (last entries: {e['closes_long']})", "গল্প পাঠাও (শেষ দিন রাত ১১:৫৯ পর্যন্ত)")}</span></li>
     <li><b>{t("February", "ফেব্রুয়ারি")}</b><span>{t("The jury reads and shortlists", "বিচারকরা পড়বেন, বাছাই করবেন")}</span></li>
-    <li><b>{tp(e['results'])}</b><span>{t(f"The winner gets {e['prize'][0]}; the best stories are published here and on our Instagram", f"বিজয়ী পাবেন {e['prize'][1]}; সেরা গল্পগুলো প্রকাশ হবে এখানে আর আমাদের Instagram-এ")}</span></li>
+    <li><b>{tp(e['results'])}</b><span>{t(f"The winner is announced on Mon Mela's Instagram and Facebook pages, and here. The winner gets {e['prize'][0]}.", f"বিজয়ীর নাম ঘোষণা হবে মনমেলার Instagram আর Facebook পেজে, আর এখানে। বিজয়ী পাবেন {e['prize'][1]}।")}</span></li>
   </ol>
 </section>
 {sponsor_box()}
@@ -399,8 +427,10 @@ def build_contest(api):
   </form>
   <div class="thanks" hidden>
     <h3>{t("We got your story. Thank you!", "গল্পটা পেয়েছি। ধন্যবাদ!")}</h3>
-    <p>{t(f"Good luck! The result comes on {e['results'][0]}, here and on Instagram. If you win, we'll contact you on the email or mobile you gave.",
-          f"শুভেচ্ছা রইল! ফলাফল {e['results'][1]}, এখানে আর Instagram-এ। জিতলে তোমার দেওয়া ইমেল বা মোবাইলে যোগাযোগ করব।")}</p>
+    <p>{t(f"Good luck! The winner is announced on {e['results'][0]} on Mon Mela's Instagram and Facebook, and here. If you win, we'll also contact you on the email or mobile you gave.",
+          f"শুভেচ্ছা রইল! {e['results'][1]} মনমেলার Instagram আর Facebook-এ, আর এখানে বিজয়ীর নাম ঘোষণা হবে। জিতলে তোমার দেওয়া ইমেল বা মোবাইলেও যোগাযোগ করব।")}</p>
+    <p class="thanks-follow">{t("Follow Mon Mela to see the result first:", "ফলাফল সবার আগে দেখতে মনমেলাকে ফলো করো:")}</p>
+    {follow_buttons()}
     <p>{t("Tell your friends: the more good stories, the better the adda.", "বন্ধুদেরও বলো: যত ভালো গল্প, তত জমাটি আড্ডা।")}</p>
     {mon_mela_box()}
   </div>
@@ -467,13 +497,13 @@ def build_about():
 <p>{t(f'Our first feature is <a href="golper-mela.html">Golper Mela (গল্পের মেলা)</a>, a story contest. We read every entry carefully, publish the best stories, and the winner gets {EDITION["prize"][0]}. The prize is sponsored by <a href="{MON_MELA}">Mon Mela</a>.',
       f'আমাদের প্রথম উদ্যোগ <a href="golper-mela.html">গল্পের মেলা</a>, গল্প লেখার প্রতিযোগিতা। প্রতিটা গল্প যত্ন করে পড়া হয়, সেরা গল্পগুলো প্রকাশ হয়, আর বিজয়ী পান {EDITION["prize"][1]}। পুরস্কারের স্পনসর <a href="{MON_MELA}">মনমেলা</a>।')}</p>
 <h2>{t("Who runs it", "কারা চালায়")}</h2>
-<p>{t(f'Bengali Adda is run by the small West Bengal team behind <a href="{MON_MELA}">Mon Mela</a>, a friendship app for Bengalis. Bengali Adda is about stories; Mon Mela is where you can meet people. You never need Mon Mela to read, write or win here.',
-      f'Bengali Adda চালায় পশ্চিমবঙ্গের সেই ছোট দলটা, যারা বানিয়েছে <a href="{MON_MELA}">মনমেলা</a>, বাঙালিদের বন্ধুত্বের অ্যাপ। Bengali Adda গল্পের জায়গা; মনমেলা মানুষের সঙ্গে আলাপের। এখানে পড়তে, লিখতে বা জিততে মনমেলা লাগবে না।')}</p>
+<p>{t(f'Bengali Adda is run by a small team in West Bengal. The Golper Mela prize is sponsored by <a href="{MON_MELA}">Mon Mela</a>, a friendship app for Bengalis. You never need Mon Mela to read, write or win here.',
+      f'Bengali Adda চালায় পশ্চিমবঙ্গের একটা ছোট দল। গল্পের মেলার পুরস্কারের স্পনসর <a href="{MON_MELA}">মনমেলা</a>, বাঙালিদের বন্ধুত্বের অ্যাপ। এখানে পড়তে, লিখতে বা জিততে মনমেলা লাগবে না।')}</p>
 <h2>{t("What we don't do", "যা আমরা করি না")}</h2>
 <p>{t("No politics, no copied news, no AI-written filler. Nothing you send is published without your permission.",
       "রাজনীতি নয়, কপি করা খবর নয়, AI দিয়ে লেখা ভরাট নয়। তোমার অনুমতি ছাড়া কিছুই প্রকাশ হয় না।")}</p>
 <h2>{t("Contact", "যোগাযোগ")}</h2>
-<p>{t("Write to", "লেখো")} <a href="mailto:{EMAIL}">{EMAIL}</a>. {t("Grievance Officer", "অভিযোগ আধিকারিক")}: {GRIEVANCE_OFFICER}.</p>"""
+<p>{t("Write to", "লেখো")} <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>"""
     build_text_page("about.html", "About", "What Bengali Adda is and who runs it.",
                     t("About", "আমাদের কথা"), t("What is Bengali Adda?", "Bengali Adda কী?"), content)
 
@@ -512,7 +542,7 @@ def build_terms():
 <h2>2. Your story</h2>
 <p>It must be your own original writing, based on a real experience from your life, written for this contest, 200 to 1,000 words, in Bengali, English or a mix. Theme: "{e['theme'][0]}" ({e['theme'][1]}). You may change names and details to protect people. No AI-written text, plagiarism or content that breaks our <a href="community-rules.html">community rules</a>.</p>
 <h2>3. Dates</h2>
-<p>Entries are accepted from {e['opens'][0]} 2026 until {e['closes_long']}. Late entries are not accepted. The result is announced on {e['results'][0]} 2027 on bengaliadda.in and our social media pages.</p>
+<p>Entries are accepted from {e['opens'][0]} 2026 until {e['closes_long']}. Late entries are not accepted. The result is announced on {e['results'][0]} 2027 on Mon Mela's Instagram (@monmela.in) and Facebook pages and on bengaliadda.in. You don't need to follow any page or install any app to enter or to win. This contest is not sponsored, endorsed or run by, or connected with, Instagram, Facebook or Meta.</p>
 <h2>4. Judging</h2>
 <p>A jury of two to three people reads every valid entry and scores it on originality and honesty (30), emotional connection (25), storytelling (25) and meaning (20). Likes, shares and followers play no part. The jury's decision is final. If no entry is good enough, we may decide not to award the prize.</p>
 <h2>5. Prize</h2>
