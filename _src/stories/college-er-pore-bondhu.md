@@ -21,4 +21,4 @@ So after college, friendship needs a little intention. A few things that genuine
 
 **Being the one who asks first.** Almost everyone is waiting for someone else to suggest "cha khabe?". Be that person.
 
-বন্ধুত্ব কমে যায়নি। শুধু রাস্তাটা বদলে গেছে। তোমার জীবনে কলেজের পরের কোনো বন্ধুত্বের গল্প আছে? এই মাসের গল্পের মেলার বিষয় ঠিক সেটাই: সেই বন্ধুত্বটা।
+বন্ধুত্ব কমে যায়নি। শুধু রাস্তাটা বদলে গেছে। তোমার জীবনে কলেজের পরের কোনো বন্ধুত্বের গল্প আছে? লিখে পাঠাও গল্পের মেলায়। সেরা গল্প পাবে ₹৫,০০০।

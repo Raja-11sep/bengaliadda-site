@@ -43,29 +43,33 @@
   const TEXT = {
     en: {
       soon: 'Entries open soon.',
-      ended: "Entries for this month are closed. See you next month!",
-      count: (n) => `${n.toLocaleString('en-IN')} words · 300–1,000`,
+      notyet: 'Sending opens on Monday, 8 December. Start writing in your notes and send it from Monday!',
+      ended: 'Entries are closed. Thank you to everyone who wrote! The result comes on 15 February.',
+      count: (n) => `${n.toLocaleString('en-IN')} words · 200–1,000`,
       sending: 'Sending…',
       send: 'Send my story',
-      closed: 'Entries for this month are closed.',
-      invalid: 'Please check every field and tick all three boxes.',
-      too_short: 'Your story needs at least 300 words.',
+      closed: 'Entries are not open right now.',
+      invalid: 'Please fill in your name and story title, and tick the box.',
+      bad_contact: 'Please give a valid email or a 10-digit mobile number.',
+      too_short: 'Your story needs at least 200 words.',
       too_long: 'Please keep your story within 1,000 words.',
-      duplicate: 'A story from this email has already arrived this month. One story per person each month.',
+      duplicate: 'A story from this email or mobile has already arrived. One story per person.',
       busy: 'Lots of people are sending stories right now. Please try again in a while.',
       error: 'Something went wrong. Please check your connection and try again.',
     },
     bn: {
       soon: 'গল্প পাঠানো শিগগিরই শুরু হবে।',
-      ended: 'এই মাসের গল্প পাঠানোর সময় শেষ। পরের মাসে দেখা হবে!',
-      count: (n) => `${bn(n)} শব্দ · ৩০০–১,০০০`,
+      notyet: 'গল্প পাঠানো শুরু সোমবার, ৮ ডিসেম্বর। এখন থেকেই নোটে লিখতে শুরু করো, সোমবার থেকে পাঠাও!',
+      ended: 'গল্প পাঠানোর সময় শেষ। যাঁরা লিখেছেন, সবাইকে ধন্যবাদ! ফলাফল ১৫ ফেব্রুয়ারি।',
+      count: (n) => `${bn(n)} শব্দ · ২০০–১,০০০`,
       sending: 'পাঠানো হচ্ছে…',
       send: 'গল্প পাঠাও',
-      closed: 'এই মাসের গল্প পাঠানোর সময় শেষ।',
-      invalid: 'কিছু ঘর ঠিকমতো ভরা হয়নি। সব ঘর দেখো আর তিনটে বাক্সেই টিক দাও।',
-      too_short: 'গল্পটা অন্তত ৩০০ শব্দের হতে হবে।',
+      closed: 'এখন গল্প পাঠানো বন্ধ আছে।',
+      invalid: 'নাম আর গল্পের নাম লেখো, আর বাক্সে টিক দাও।',
+      bad_contact: 'ঠিক ইমেল বা ১০ সংখ্যার মোবাইল নম্বর দাও।',
+      too_short: 'গল্পটা অন্তত ২০০ শব্দের হতে হবে।',
       too_long: 'গল্পটা ১,০০০ শব্দের মধ্যে রাখো।',
-      duplicate: 'এই ইমেল থেকে এ মাসে একটা গল্প আগেই এসেছে। এক মাসে একজন একটাই গল্প।',
+      duplicate: 'এই ইমেল বা মোবাইল থেকে একটা গল্প আগেই এসেছে। একজন একটাই গল্প।',
       busy: 'এখন অনেকে একসঙ্গে পাঠাচ্ছেন। কিছুক্ষণ পরে আবার চেষ্টা করো।',
       error: 'পাঠানো গেল না। ইন্টারনেট দেখে আবার চেষ্টা করো।',
     },
@@ -74,7 +78,7 @@
   let shown = '';                                          // key of the message on screen, re-said on language change
   const show = (key) => { shown = key; msg.textContent = key ? say(key) : ''; };
 
-  // Closed or not configured yet: hide the fields and say why.
+  // Not configured, or already closed: hide the fields and say why.
   if (form.hasAttribute('data-off') || !api || Date.now() > Date.parse(form.dataset.closes)) {
     const why = form.hasAttribute('data-off') || !api ? 'soon' : 'ended';
     form.setAttribute('data-off', '');
@@ -82,12 +86,15 @@
     document.addEventListener('ba-lang', () => show(why));
     return;
   }
+  // Before the opening day the form stays usable (people can start writing) but says when sending opens.
+  const notYet = () => Date.now() < Date.parse(form.dataset.opens);
+  if (notYet()) show('notyet');
 
-  // Live word count, green between 300 and 1,000.
+  // Live word count, green between 200 and 1,000.
   const updateCount = () => {
     const n = words(story.value);
     count.textContent = say('count')(n);
-    count.classList.toggle('ok', n >= 300 && n <= 1000);
+    count.classList.toggle('ok', n >= 200 && n <= 1000);
     count.classList.toggle('bad', n > 1000);
   };
   story.addEventListener('input', updateCount);
@@ -102,8 +109,9 @@
       form.reportValidity();
       return;
     }
+    if (notYet()) { show('notyet'); return; }
     const n = words(story.value);
-    if (n < 300) { show('too_short'); return; }
+    if (n < 200) { show('too_short'); return; }
     if (n > 1000) { show('too_long'); return; }
 
     const button = form.querySelector('button[type=submit]');
@@ -117,13 +125,11 @@
         body: JSON.stringify({
           edition: form.dataset.edition,
           pen_name: f.pen_name.value,
-          email: f.email.value,
+          contact: f.contact.value,
           city: f.city.value,
           title: f.title.value,
           story: story.value,
-          is_adult: f.is_adult.checked,
-          is_original: f.is_original.checked,
-          may_publish: f.may_publish.checked,
+          agreed: f.agreed.checked,
         }),
       });
       const answer = res.ok ? await res.json() : 'error';
