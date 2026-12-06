@@ -179,3 +179,15 @@ main { max-width: var(--page); margin: 0 auto; padding: 0 20px 40px; }
 .foot-mail, .foot-small { margin: 0; font-size: 15px; }
 .foot-small { color: #A9B7AF; }
 .foot-up { justify-self: start; margin-top: 6px; padding: 8px 16px; border: 1.5px solid #5E6B63; border-radius: 99px; text-decoration: none; font-weight: 600; }
+
+/* ---------------------------------------------------------------- English / বাংলা
+   Every bit of interface text is written twice (<span class="l" lang="en|bn">); only the chosen one shows. */
+html[data-lang="en"] .l[lang="bn"], html[data-lang="bn"] .l[lang="en"] { display: none; }
+.lang {
+  min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--green); border-radius: 99px; background: transparent;
+  color: var(--green); font: 600 15px/1 Hind, sans-serif; cursor: pointer;
+}
+.lang:hover { background: rgba(23, 107, 69, .08); }
+html[data-lang="en"] .lang { font-family: Anek, sans-serif; }
+.en-only { padding: 12px 16px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); }
+@media (max-width: 720px) { .write { display: none; } }   /* phones: logo, language, menu row; the hero has the Write buttons */
