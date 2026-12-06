@@ -1,67 +1,107 @@
-// Language switch: shows the English or Bengali copy of the page and remembers the choice.
-(function () {
-  var KEY = 'monmela-lang';
-  function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+// Bengali Adda: the story form and the "copy link" button. No libraries.
+(() => {
+  const BN = '০১২৩৪৫৬৭৮৯';
+  const bn = (n) => n.toLocaleString('en-IN').replace(/\d/g, (d) => BN[d]);   // 1234 -> ১,২৩৪
+  const words = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);          // same rule as the database
 
-  // ?lang=bn in the link wins (handy for sharing), then the saved choice, then the phone's language.
-  var fromUrl = new URLSearchParams(location.search).get('lang');
-  var lang = fromUrl || saved() || ((navigator.language || '').toLowerCase().indexOf('bn') === 0 ? 'bn' : 'en');
-  if (lang !== 'bn') lang = 'en';
-
-  function apply(l) {
-    document.documentElement.setAttribute('data-lang', l);
-    document.documentElement.lang = l;
-    document.querySelectorAll('.lang-switch button').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.dataset.lang === l));
-    });
-    var t = document.querySelector('meta[name="title-' + l + '"]');
-    if (t) document.title = t.content;
-  }
-  apply(lang);
-  document.addEventListener('DOMContentLoaded', function () {
-    apply(lang);
-    document.querySelectorAll('.lang-switch button').forEach(function (b) {
-      b.addEventListener('click', function () { lang = b.dataset.lang; save(lang); apply(lang); });
+  // ---------------------------------------------------------------- copy a story link
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        btn.textContent = 'কপি হয়েছে ✓';
+      } catch {
+        prompt('Copy this link:', btn.dataset.copy);
+      }
     });
   });
-})();
 
-// Top bar: .scrolled once the page has moved (the capsule then floats over the content), the link
-// of the section being read lit (.on), and --read (0 to 1) for the line along its bottom edge.
-// Section links only point within the page on the home page, so elsewhere nothing is lit.
-(function () {
-  document.addEventListener('DOMContentLoaded', function () {
-    var bar = document.querySelector('.top');
-    if (!bar) return;
-    var inner = bar.querySelector('.top-inner');
-    var links = [].slice.call(bar.querySelectorAll('.top-nav a[href^="#"]'));
-    var sections = links.map(function (a) {
-      var heading = document.getElementById(a.getAttribute('href').slice(1));
-      return heading && (heading.closest('section') || heading);
-    });
-    var queued = false;
+  // ---------------------------------------------------------------- the গল্পের মেলা form
+  const form = document.getElementById('entry');
+  if (!form) return;
+  const msg = form.querySelector('.form-msg');
+  const count = form.querySelector('.count');
+  const story = form.elements.story;
+  const api = document.querySelector('meta[name="adda-api"]');
 
-    function update() {
-      queued = false;
-      var y = window.scrollY, room = document.documentElement.scrollHeight - innerHeight;
-      bar.classList.toggle('scrolled', y > 8);
-      inner.style.setProperty('--read', room > 0 ? Math.min(1, y / room).toFixed(4) : '0');
-      // The section crossing a line a third of the way down the screen is the one being read.
-      var line = innerHeight * 0.35, current = -1;
-      sections.forEach(function (sec, i) {
-        if (!sec) return;
-        var r = sec.getBoundingClientRect();
-        if (r.top <= line && r.bottom > line) current = i;
-      });
-      links.forEach(function (a, i) {
-        a.classList.toggle('on', i === current);
-        if (i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-      });
+  // Closed or not configured yet: hide the fields and say why.
+  if (form.hasAttribute('data-off') || !api) {
+    form.setAttribute('data-off', '');
+    msg.textContent = 'গল্প পাঠানো শিগগিরই শুরু হবে। Entries open soon.';
+    return;
+  }
+  if (Date.now() > Date.parse(form.dataset.closes)) {
+    form.setAttribute('data-off', '');
+    msg.textContent = 'এই মাসের গল্প পাঠানোর সময় শেষ। Entries for this month are closed; see you next month!';
+    return;
+  }
+
+  // Live word count, green between 300 and 1,000.
+  const updateCount = () => {
+    const n = words(story.value);
+    count.textContent = `${bn(n)} শব্দ · ৩০০–১,০০০`;
+    count.classList.toggle('ok', n >= 300 && n <= 1000);
+    count.classList.toggle('bad', n > 1000);
+  };
+  story.addEventListener('input', updateCount);
+  updateCount();
+
+  // What each answer from submit_adda_entry() means for the writer.
+  const MESSAGES = {
+    closed: 'এই মাসের গল্প পাঠানোর সময় শেষ। Entries for this month are closed.',
+    invalid: 'কিছু ঘর ঠিকমতো ভরা হয়নি। Please check every field and tick all three boxes.',
+    too_short: 'গল্পটা অন্তত ৩০০ শব্দের হতে হবে। Your story needs at least 300 words.',
+    too_long: 'গল্পটা ১,০০০ শব্দের মধ্যে রাখো। Please keep it within 1,000 words.',
+    duplicate: 'এই ইমেল থেকে এ মাসে একটা গল্প আগেই এসেছে। One story per person each month.',
+    busy: 'এখন অনেকে একসঙ্গে পাঠাচ্ছেন। কিছুক্ষণ পরে আবার চেষ্টা করো। Please try again in a while.',
+  };
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    msg.textContent = '';
+    if (form.elements.website.value) return;              // a bot filled the hidden field
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
     }
-    function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
-    addEventListener('scroll', queue, { passive: true });
-    addEventListener('resize', queue);
-    update();
+    const n = words(story.value);
+    if (n < 300) { msg.textContent = MESSAGES.too_short; return; }
+    if (n > 1000) { msg.textContent = MESSAGES.too_long; return; }
+
+    const button = form.querySelector('button[type=submit]');
+    button.disabled = true;
+    button.textContent = 'পাঠানো হচ্ছে…';
+    const f = form.elements;
+    try {
+      const res = await fetch(`${api.content}/rest/v1/rpc/submit_adda_entry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: api.dataset.key },   // the public key alone runs as the anon role
+        body: JSON.stringify({
+          edition: form.dataset.edition,
+          pen_name: f.pen_name.value,
+          email: f.email.value,
+          city: f.city.value,
+          title: f.title.value,
+          story: story.value,
+          is_adult: f.is_adult.checked,
+          is_original: f.is_original.checked,
+          may_publish: f.may_publish.checked,
+        }),
+      });
+      const answer = res.ok ? await res.json() : 'error';
+      if (answer === 'ok') {
+        form.hidden = true;
+        const thanks = form.parentElement.querySelector('.thanks');
+        thanks.hidden = false;
+        thanks.scrollIntoView({ block: 'start' });
+        return;
+      }
+      msg.textContent = MESSAGES[answer] || 'পাঠানো গেল না। ইন্টারনেট দেখে আবার চেষ্টা করো। Something went wrong, please try again.';
+    } catch {
+      msg.textContent = 'পাঠানো গেল না। ইন্টারনেট দেখে আবার চেষ্টা করো। Please check your connection and try again.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'গল্প পাঠাও';
+    }
   });
 })();
